@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Anchor links in the public marketing nav (#features, #pricing) glide instead of jump. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   "Precision Dark" primitives — the texture layer behind the marketing homepage.
+   Kept in CSS rather than inline styles so the same grain/grid/gradient reads
+   identically everywhere it is used.
+   --------------------------------------------------------------------------- */
+@layer utilities {
+  /* 32px dot lattice. Sits under the hero and the final CTA. */
+  .bg-dot-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Fine fractal grain. Breaks up the flat black so large fills don't band. */
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* White-to-zinc headline wash used on every major heading. */
+  .text-gradient-hero {
+    background: linear-gradient(90deg, #ffffff 60%, #71717a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+::selection {
+  background: rgba(37, 99, 235, 0.35);
+  color: #ffffff;
+}

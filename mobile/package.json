@@ -1,0 +1,16 @@
+{
+  "name": "fleet-readiness-mobile",
+  "version": "0.1.0",
+  "description": "Fleet Readiness Mobile App (not yet implemented)",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Mobile app not yet implemented — see TODO.md Phase 4' && exit 0",
+    "build": "echo 'Mobile app not yet implemented' && exit 0",
+    "test": "echo 'No mobile tests yet' && exit 0",
+    "lint": "echo 'No mobile lint config yet' && exit 0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

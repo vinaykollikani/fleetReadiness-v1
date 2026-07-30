@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# A new push supersedes an in-flight run on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_DB: fleet_test
+          POSTGRES_USER: fleet_user
+          POSTGRES_PASSWORD: fleet_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://fleet_user:fleet_password@localhost:5432/fleet_test
+      REDIS_URL: redis://localhost:6379/0
+      # CI-only values. src/config/secrets.ts rejects the .env.example placeholders,
+      # so these must be distinct from them.
+      JWT_SECRET: ci-test-secret-not-for-production
+      INTERNAL_SERVICE_SECRET: ci-internal-secret-not-for-production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+
+      # Single lockfile at the root — this is an npm workspaces monorepo, so one
+      # install covers backend, web, and mobile.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        working-directory: backend
+        run: npx tsc --noEmit
+
+      - name: Lint
+        working-directory: backend
+        run: npm run lint
+
+      # Runs the real migrations against real Postgres. The unit suite mocks the
+      # database, so this is the only check that the schema actually applies.
+      - name: Run migrations
+        working-directory: backend
+        run: npm run db:migrate
+
+      - name: Seed database
+        working-directory: backend
+        run: npm run db:seed
+
+      - name: Test
+        working-directory: backend
+        run: npx jest --coverage --ci
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+          retention-days: 7
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3000/api
+      NEXT_PUBLIC_ENVIRONMENT: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Lint
+        working-directory: web
+        run: npx next lint --max-warnings 0
+
+      - name: Test
+        working-directory: web
+        run: npx jest --ci
+
+      # The check that would have caught the framer-motion type errors that made the
+      # app undeployable — `next dev` doesn't type-check, `next build` does.
+      - name: Build
+        working-directory: web
+        run: npx next build
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
