@@ -655,7 +655,7 @@ cd web && npm test                  # 14 tests
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/yourusername/fleet-readiness
+git clone https://github.com/vinaykollikani/fleet-readiness.git
 cd fleet-readiness
 npm install          # installs all workspaces
 ```
@@ -667,7 +667,9 @@ npm install          # installs all workspaces
 cp backend/.env.example backend/.env
 # Required: DATABASE_URL, REDIS_URL, JWT_SECRET
 # For file uploads via local MinIO: S3_ENDPOINT=http://localhost:9000
-# For POST /notifications: INTERNAL_SERVICE_SECRET (not in .env.example — add it)
+# JWT_SECRET and INTERNAL_SERVICE_SECRET must be changed from their placeholder
+# values — the server refuses to boot otherwise. Generate each with:
+#   openssl rand -base64 64
 
 # Web
 cp web/.env.example web/.env.local
