@@ -9,3 +9,6 @@ Sentry.init({
   // out of error reports.
   sendDefaultPii: false,
 });
+
+// Inert on the pages router; picked up by Next once this app moves to /app.
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
