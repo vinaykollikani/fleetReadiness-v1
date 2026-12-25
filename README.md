@@ -1,13 +1,8 @@
 # Fleet Readiness Platform
 
-> [!TIP]
-> **Live Demo**: [app.fleetreadiness.io](https://app.fleetreadiness.io)
-> *(placeholder URL — not yet deployed. See [Deployment](#-deployment).)*
-
 **The maintenance intelligence platform for operators of drones, vehicles, generators, and mixed fleets.**
 
 [![Backend Tests](https://img.shields.io/badge/backend%20tests-385%20passing-success)]()
-[![Coverage](https://img.shields.io/badge/coverage-91.4%25%20stmts-success)]()
 [![API](https://img.shields.io/badge/API-67%20endpoints-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)]()
 
